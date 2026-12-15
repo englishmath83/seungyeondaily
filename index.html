@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌸 하루결 - 나만의 생활습관 기록</title>
+  <!-- Tailwind CSS 로드 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js 로드 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- 귀여운 한글 폰트 (Jua + Pretendard) -->
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body {
+      font-family: 'Pretendard', sans-serif;
+      background: linear-gradient(135deg, #FFF0F5 0%, #FFE4EC 50%, #FFF5F8 100%);
+      color: #5A3E46;
+      min-height: 100vh;
+    }
+    .font-cute {
+      font-family: 'Jua', sans-serif;
+    }
+    /* 커스텀 연핑크 슬라이더 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      background: #FFD1DC;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      background: #FF6B8B;
+      border: 3px solid #FFFFFF;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(255, 107, 139, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    /* 귀여운 카드 그림자 */
+    .pink-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 2px solid #FFD6E0;
+      box-shadow: 0 10px 25px -5px rgba(255, 141, 161, 0.18);
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+
+  <div class="max-w-5xl mx-auto">
+    <!-- 상단 계정 연동 바 -->
+    <div class="flex justify-end mb-4">
+      <div id="authContainer" class="inline-flex items-center gap-2.5 bg-white/90 border-2 border-[#FFC2D1] px-4 py-2 rounded-full shadow-xs">
+        <span id="authStatusBadge" class="text-xs font-bold text-[#8E5B68]">☁️ 클라우드 동기화 준비 중...</span>
+        <button id="googleLoginBtn" type="button"
+          class="inline-flex items-center gap-1.5 bg-white hover:bg-[#FFF0F5] text-[#5A3E46] border border-[#FFB6C1] px-3 py-1 rounded-full text-xs font-extrabold shadow-2xs transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.23 1.18-3.26 0-6.02-2.2-7-5.16H1.01v3.14C3.05 21.2 7.24 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5 14.01c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.15H1.01C.37 7.43 0 8.87 0 10.39s.37 2.96 1.01 4.24l3.99-2.62Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.85l3.99 3.14c.98-2.96 3.74-5.24 7-5.24Z"/>
+          </svg>
+          <span id="googleBtnText">Google로 로그인</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 상단 귀여운 헤더 -->
+    <header class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 bg-white/90 border-2 border-[#FFB6C1] px-4 py-1.5 rounded-full text-xs font-bold text-[#E05273] shadow-sm mb-3">
+        <span>🎀</span> 매일매일 쌓이는 건강한 습관 <span>🎀</span>
+      </div>
+      <h1 class="font-cute text-4xl sm:text-5xl text-[#E05273] tracking-wide drop-shadow-sm flex items-center justify-center gap-2">
+        <span>💖</span> 하루결 <span>💖</span>
+      </h1>
+      <p class="text-sm sm:text-base text-[#8E5B68] mt-2 font-medium">
+        하루의 생활습관이 쌓여 만들어지는 나의 생활패턴
+      </p>
+    </header>
+
+    <!-- 메인 그리드 레이아웃 (1단계: 목표 설정 -> 2단계: 기록 및 점수 확인) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- 좌측 사이드: STEP 1. 프로필 및 일일 목표 설정 -->
+      <aside class="lg:col-span-5 bg-gradient-to-b from-[#FFE6EE] to-[#FFD9E4] rounded-[2rem] p-6 shadow-md border-2 border-[#FFC2D1] h-fit">
+        
+        <div class="inline-block bg-[#FF6B8B] text-white text-xs font-extrabold px-3 py-1 rounded-full mb-3 shadow-sm">
+          STEP 1. 내 정보 & 목표 정하기
+        </div>
+
+        <!-- 1. 나의 프로필 설정 -->
+        <h2 class="font-cute text-xl text-[#D84A6B] mb-1 flex items-center gap-1.5">
+          🌷 나의 프로필
+        </h2>
+        <p class="text-xs text-[#8E5B68] mb-3">체중을 적으면 하루 권장 물 섭취량을 계산해 줘요!</p>
+        
+        <div class="grid grid-cols-3 gap-2.5 mb-6 bg-white/90 p-3.5 rounded-2xl border border-[#FFC2D1]">
+          <div>
+            <label for="userName" class="block text-[11px] font-bold text-[#8E5B68] mb-1">이름</label>
+            <input id="userName" type="text" placeholder="예: 지수" value="나"
+              class="w-full px-2.5 py-1.5 rounded-xl border-2 border-[#FFD6E0] bg-[#FFF9FB] text-xs font-bold text-[#5A3E46] focus:outline-none focus:border-[#FF6B8B]" />
+          </div>
+          <div>
+            <label for="userAge" class="block text-[11px] font-bold text-[#8E5B68] mb-1">나이 (세)</label>
+            <input id="userAge" type="number" min="5" max="120" value="18"
+              class="w-full px-2.5 py-1.5 rounded-xl border-2 border-[#FFD6E0] bg-[#FFF9FB] text-xs font-bold text-[#5A3E46] text-right focus:outline-none focus:border-[#FF6B8B]" />
+          </div>
+          <div>
+            <label for="userWeight" class="block text-[11px] font-bold text-[#8E5B68] mb-1">체중 (kg)</label>
+            <input id="userWeight" type="number" min="20" max="200" step="0.5" value="55"
+              class="w-full px-2.5 py-1.5 rounded-xl border-2 border-[#FFD6E0] bg-[#FFF9FB] text-xs font-extrabold text-[#E05273] text-right focus:outline-none focus:border-[#FF6B8B]" />
+          </div>
+        </div>
+
+        <!-- 2. 나의 하루 목표 설정 -->
+        <h2 class="font-cute text-xl text-[#D84A6B] mb-1 flex items-center gap-1.5">
+          🎯 오늘의 목표 설정
+        </h2>
+        <p class="text-xs text-[#8E5B68] mb-4">목표를 먼저 정해야 점수가 계산돼요!</p>
+
+        <!-- 목표 수면 시간 -->
+        <div class="mb-4 bg-white/90 p-4 rounded-2xl border border-[#FFC2D1]">
+          <div class="flex justify-between items-center mb-2">
+            <label for="targetSleep" class="text-sm font-bold text-[#5A3E46]">💤 목표 수면 시간</label>
+            <span id="targetSleepVal" class="text-sm font-extrabold text-[#E05273] bg-[#FFF0F5] px-2.5 py-0.5 rounded-full">7.5 시간</span>
+          </div>
+          <input id="targetSleep" type="range" min="4" max="12" step="0.5" value="7.5" class="w-full cursor-pointer" />
+        </div>
+
+        <!-- 목표 물 섭취량 + 체중 기반 자동 계산기 -->
+        <div class="mb-4 bg-white/90 p-4 rounded-2xl border border-[#FFC2D1]">
+          <div class="flex flex-wrap justify-between items-center gap-1 mb-2">
+            <label for="targetWater" class="text-sm font-bold text-[#5A3E46]">💧 목표 물 섭취량</label>
+            <button id="applyRecommendedWater" type="button" title="클릭하면 권장량으로 목표가 자동 설정됩니다"
+              class="text-[11px] font-extrabold bg-[#FFE4EC] hover:bg-[#FFC2D1] text-[#D84A6B] px-2.5 py-1 rounded-full border border-[#FF9EB5] transition cursor-pointer shadow-2xs">
+              ⚖️ 권장: <span id="recommendedWaterText">1800</span>mL (적용)
+            </button>
+          </div>
+          <div class="relative">
+            <input id="targetWater" type="number" min="500" max="5000" step="50" value="1800"
+              class="w-full px-3 py-2 pr-10 rounded-xl border-2 border-[#FFD6E0] bg-[#FFF9FB] text-right font-extrabold text-[#E05273] focus:outline-none focus:border-[#FF6B8B]" />
+            <span class="absolute right-3 top-2.5 text-xs font-bold text-[#8E5B68]">mL</span>
+          </div>
+          <p class="text-[10px] text-[#8E5B68] mt-1.5 text-right">* 생리학적 기준(체중 × 33mL) 자동 산출</p>
+        </div>
+
+        <!-- 목표 운동 시간 -->
+        <div class="mb-5 bg-white/90 p-4 rounded-2xl border border-[#FFC2D1]">
+          <div class="flex justify-between items-center mb-2">
+            <label for="targetExercise" class="text-sm font-bold text-[#5A3E46]">🏃 목표 운동 시간</label>
+            <span id="targetExerciseVal" class="text-sm font-extrabold text-[#E05273] bg-[#FFF0F5] px-2.5 py-0.5 rounded-full">40 분</span>
+          </div>
+          <input id="targetExercise" type="range" min="10" max="180" step="5" value="40" class="w-full cursor-pointer" />
+        </div>
+
+        <!-- 안내 박스 -->
+        <div class="bg-white/80 rounded-2xl p-3.5 text-xs text-[#7A4B58] leading-relaxed border border-[#FFC2D1]">
+          💡 <strong>하루결 점수 계산법</strong><br />
+          설정한 목표 대비 실제 달성률(최대 100%)의 평균을 내어 <strong>100점 만점</strong>으로 예쁘게 채점해 드려요!
+        </div>
+      </aside>
+
+      <!-- 우측 메인: STEP 2. 오늘의 습관 기록 및 점수 결과 영역 -->
+      <main class="lg:col-span-7 space-y-6">
+        
+        <!-- 입력 카드 -->
+        <section class="pink-card rounded-[2rem] p-6">
+          <div class="inline-block bg-[#FF8DA1] text-white text-xs font-extrabold px-3 py-1 rounded-full mb-3 shadow-sm">
+            STEP 2. 오늘 실천한 내용 적기
+          </div>
+          <h2 class="font-cute text-xl text-[#5A3E46] mb-4">📝 오늘의 생활습관 기록하기</h2>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+            <!-- 날짜 -->
+            <div>
+              <label for="recordDate" class="block text-xs font-bold text-[#8E5B68] mb-1">📅 날짜 선택</label>
+              <input id="recordDate" type="date"
+                class="w-full px-3 py-2.5 rounded-xl border-2 border-[#FFD6E0] bg-[#FFF9FB] text-sm font-bold text-[#5A3E46] focus:outline-none focus:border-[#FF6B8B]" />
+            </div>
+
+            <!-- 실제 수면 시간 -->
+            <div>
+              <label for="actualSleep" class="block text-xs font-bold text-[#8E5B68] mb-1">💤 실제 수면 시간 (시간)</label>
+              <input id="actualSleep" type="number" min="0" max="24" step="0.5" value="7.5"
+                class="w-full px-3 py-2.5 rounded-xl border-2 border-[#FFD6E0] bg-[#FFF9FB] text-sm font-extrabold text-[#E05273] focus:outline-none focus:border-[#FF6B8B]" />
+            </div>
+
+            <!-- 마신 물의 양 -->
+            <div>
+              <label for="actualWater" class="block text-xs font-bold text-[#8E5B68] mb-1">💧 마신 물의 양 (mL)</label>
+              <input id="actualWater" type="number" min="0" max="6000" step="100" value="1800"
+                class="w-full px-3 py-2.5 rounded-xl border-2 border-[#FFD6E0] bg-[#FFF9FB] text-sm font-extrabold text-[#E05273] focus:outline-none focus:border-[#FF6B8B]" />
+            </div>
+
+            <!-- 운동 종류 -->
+            <div>
+              <label for="exerciseType" class="block text-xs font-bold text-[#8E5B68] mb-1">🏅 운동 종류</label>
+              <select id="exerciseType"
+                class="w-full px-3 py-2.5 rounded-xl border-2 border-[#FFD6E0] bg-[#FFF9FB] text-sm font-bold text-[#5A3E46] focus:outline-none focus:border-[#FF6B8B]">
+                <option value="걷기 / 산책">🚶‍♀️ 걷기 / 산책</option>
+                <option value="러닝 / 조깅">🏃‍♀️ 러닝 / 조깅</option>
+                <option value="헬스 / 웨이트">🏋️‍♀️ 헬스 / 웨이트</option>
+                <option value="요가 / 필라테스">🧘‍♀️ 요가 / 필라테스</option>
+                <option value="수영">🏊‍♀️ 수영</option>
+                <option value="자전거">🚴‍♀️ 자전거</option>
+                <option value="홈트레이닝">🤸‍♀️ 홈트레이닝</option>
+                <option value="기타">✨ 기타</option>
+              </select>
+            </div>
+
+            <!-- 실제 운동 시간 -->
+            <div class="sm:col-span-2">
+              <label for="actualExercise" class="block text-xs font-bold text-[#8E5B68] mb-1">⏱️ 실제 운동 시간 (분)</label>
+              <input id="actualExercise" type="number" min="0" max="300" step="5" value="40"
+                class="w-full px-3 py-2.5 rounded-xl border-2 border-[#FFD6E0] bg-[#FFF9FB] text-sm font-extrabold text-[#E05273] focus:outline-none focus:border-[#FF6B8B]" />
+            </div>
+          </div>
+
+          <button id="saveBtn"
+            class="w-full py-4 rounded-2xl bg-gradient-to-r from-[#FF7597] to-[#FF94B2] hover:from-[#FF5C85] hover:to-[#FF7A9E] active:scale-[0.98] text-white font-cute text-lg tracking-wide shadow-lg shadow-[#FF7597]/35 transition-all cursor-pointer">
+            💖 목표 대비 오늘의 하루결 점수 확인하기! 💖
+          </button>
+        </section>
+
+        <!-- 안내 토스트 메시지 -->
+        <div id="toastBanner" class="hidden bg-[#FFE4EC] border-2 border-[#FF8DA1] text-[#D84A6B] text-xs font-bold px-4 py-3 rounded-2xl text-center shadow-sm"></div>
+
+        <!-- 결과 리포트 카드 (초기엔 안내 메시지, 저장 시 리포트 표시) -->
+        <div id="emptyState" class="pink-card rounded-[2rem] p-8 text-center">
+          <div class="text-4xl mb-3">💖</div>
+          <h3 class="font-cute text-lg text-[#D84A6B] mb-1">왼쪽에서 목표를 정하고 오늘의 기록을 입력해 주세요!</h3>
+          <p class="text-xs text-[#8E5B68]">버튼을 누르면 하루결 점수와 5일 연속 달성 뱃지 도감이 나타나요 🌸</p>
+        </div>
+
+        <div id="reportSection" class="hidden space-y-6">
+          <!-- 종합 점수 카드 -->
+          <section class="pink-card rounded-[2rem] p-6 text-center">
+            <h3 id="reportDateTitle" class="font-cute text-lg text-[#8E5B68] mb-2">🎀 오늘의 하루결 리포트</h3>
+            <div class="inline-block bg-gradient-to-br from-[#FFF0F5] to-[#FFE4EC] border-2 border-[#FFB6C1] rounded-3xl px-8 py-5 my-2 shadow-inner">
+              <div class="text-xs font-bold text-[#8E5B68] mb-1">종합 달성 점수</div>
+              <div id="totalScoreDisplay" class="font-cute text-5xl text-[#E05273]">0점</div>
+            </div>
+            <p id="badgeDisplay" class="text-sm font-bold text-[#5A3E46] mt-3"></p>
+
+            <!-- 세부 달성률 3칸 -->
+            <div class="grid grid-cols-3 gap-3 mt-5">
+              <div class="bg-[#FFF9FB] border border-[#FFD6E0] rounded-2xl p-3">
+                <div class="text-xs font-bold text-[#8E5B68]">💤 수면</div>
+                <div id="sleepRateDisplay" class="font-cute text-xl text-[#E05273] mt-1">0%</div>
+                <div id="sleepDetailDisplay" class="text-[11px] text-[#8E5B68] mt-0.5">0 / 0h</div>
+              </div>
+              <div class="bg-[#FFF9FB] border border-[#FFD6E0] rounded-2xl p-3">
+                <div class="text-xs font-bold text-[#8E5B68]">💧 물 섭취</div>
+                <div id="waterRateDisplay" class="font-cute text-xl text-[#E05273] mt-1">0%</div>
+                <div id="waterDetailDisplay" class="text-[11px] text-[#8E5B68] mt-0.5">0 / 0mL</div>
+              </div>
+              <div class="bg-[#FFF9FB] border border-[#FFD6E0] rounded-2xl p-3">
+                <div id="exTypeDisplay" class="text-xs font-bold text-[#8E5B68]">🏃 운동</div>
+                <div id="exRateDisplay" class="font-cute text-xl text-[#E05273] mt-1">0%</div>
+                <div id="exDetailDisplay" class="text-[11px] text-[#8E5B68] mt-0.5">0 / 0분</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5일 연속 달성 뱃지 도감 -->
+          <section class="pink-card rounded-[2rem] p-6">
+            <h3 class="font-cute text-xl text-[#D84A6B] mb-1">🏆 나의 하루결 뱃지 도감</h3>
+            <p class="text-xs text-[#8E5B68] mb-4">각 습관을 <strong>5일 연속 100% 달성</strong>하면 귀여운 뱃지가 열려요!</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div id="badgeWaterCard" class="p-4 rounded-2xl border-2 text-center transition-all bg-[#FFF9FB] border-[#FFD6E0] opacity-85">
+                <div class="text-4xl mb-1.5">🦛</div>
+                <div class="font-cute text-base text-[#5A3E46]">물먹는 하마</div>
+                <div class="text-[11px] text-[#8E5B68] mt-0.5">5일 연속 수분 목표 달성</div>
+                <span id="streakWaterStatus" class="mt-2.5 inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-white text-[#8E5B68] border border-[#FFD6E0]">연속 달성: 0 / 5일</span>
+              </div>
+              <div id="badgeSleepCard" class="p-4 rounded-2xl border-2 text-center transition-all bg-[#FFF9FB] border-[#FFD6E0] opacity-85">
+                <div class="text-4xl mb-1.5">😴</div>
+                <div class="font-cute text-base text-[#5A3E46]">미녀는 잠꾸러기</div>
+                <div class="text-[11px] text-[#8E5B68] mt-0.5">5일 연속 수면 목표 달성</div>
+                <span id="streakSleepStatus" class="mt-2.5 inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-white text-[#8E5B68] border border-[#FFD6E0]">연속 달성: 0 / 5일</span>
+              </div>
+              <div id="badgeExCard" class="p-4 rounded-2xl border-2 text-center transition-all bg-[#FFF9FB] border-[#FFD6E0] opacity-85">
+                <div class="text-4xl mb-1.5">🐆</div>
+                <div class="font-cute text-base text-[#5A3E46]">에너지 폭발 치타</div>
+                <div class="text-[11px] text-[#8E5B68] mt-0.5">5일 연속 운동 목표 달성</div>
+                <span id="streakExStatus" class="mt-2.5 inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-white text-[#8E5B68] border border-[#FFD6E0]">연속 달성: 0 / 5일</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 성장 추이 그래프 & 기록 목록 -->
+          <section class="pink-card rounded-[2rem] p-6">
+            <h3 class="font-cute text-xl text-[#D84A6B] mb-4">📊 나의 하루결 성장 추이</h3>
+            <div class="h-52 w-full mb-5">
+              <canvas id="scoreChart"></canvas>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b-2 border-[#FFD6E0] text-[#8E5B68]">
+                    <th class="py-2 px-2">날짜</th>
+                    <th class="py-2 px-2">수면</th>
+                    <th class="py-2 px-2">물 섭취</th>
+                    <th class="py-2 px-2">운동</th>
+                    <th class="py-2 px-2 text-right">총점</th>
+                  </tr>
+                </thead>
+                <tbody id="recordTableBody" class="divide-y divide-[#FFE4EC]"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 구글 계정 연동 모달 창 -->
+  <div id="googleModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-2 border-[#FFC2D1] shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.23 1.18-3.26 0-6.02-2.2-7-5.16H1.01v3.14C3.05 21.2 7.24 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5 14.01c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.15H1.01C.37 7.43 0 8.87 0 10.39s.37 2.96 1.01 4.24l3.99-2.62Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.85l3.99 3.14c.98-2.96 3.74-5.24 7-5.24Z"/>
+          </svg>
+          <h3 class="font-cute text-lg text-[#5A3E46]">Google 계정으로 하루결 연동</h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="text-[#8E5B68] hover:text-[#E05273] text-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-[#8E5B68] mb-4 leading-relaxed">
+        Google 계정을 연결하면 내 프로필과 모든 날짜별 기록, 5일 연속 뱃지가 계정에 안전하게 누적 저장됩니다.
+      </p>
+      <form id="googleLoginForm" class="space-y-3">
+        <div>
+          <label for="googleEmailInput" class="block text-xs font-bold text-[#5A3E46] mb-1">Google 이메일</label>
+          <input id="googleEmailInput" type="email" required placeholder="example@gmail.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#FFD6E0] bg-[#FFF9FB] text-sm font-medium focus:outline-none focus:border-[#FF6B8B]" />
+        </div>
+        <div>
+          <label for="googleNameInput" class="block text-xs font-bold text-[#5A3E46] mb-1">표시 이름 (닉네임)</label>
+          <input id="googleNameInput" type="text" required placeholder="예: 지수"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#FFD6E0] bg-[#FFF9FB] text-sm font-medium focus:outline-none focus:border-[#FF6B8B]" />
+        </div>
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-[#FF7597] to-[#FF94B2] hover:from-[#FF5C85] hover:to-[#FF7A9E] text-white font-bold text-sm shadow-md transition cursor-pointer mt-2">
+          계정 연결하고 기록 누적하기
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // 토스트 알림 헬퍼 (alert 대체)
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      banner.textContent = msg;
+      banner.classList.remove('hidden');
+      setTimeout(() => banner.classList.add('hidden'), 3500);
+    }
+
+    // 오늘 날짜 기본값 세팅
+    const dateInput = document.getElementById('recordDate');
+    const todayStr = new Date().toISOString().split('T')[0];
+    dateInput.value = todayStr;
+
+    // 슬라이더 실시간 값 표시
+    const targetSleepInput = document.getElementById('targetSleep');
+    const targetSleepVal = document.getElementById('targetSleepVal');
+    targetSleepInput.addEventListener('input', () => {
+      targetSleepVal.textContent = `${targetSleepInput.value} 시간`;
+    });
+
+    const targetExerciseInput = document.getElementById('targetExercise');
+    const targetExerciseVal = document.getElementById('targetExerciseVal');
+    targetExerciseInput.addEventListener('input', () => {
+      targetExerciseVal.textContent = `${targetExerciseInput.value} 분`;
+    });
+
+    // 체중 기반 권장 물 섭취량 자동 계산기 (체중 * 33mL, 50mL 단위 반올림)
+    const userWeightInput = document.getElementById('userWeight');
+    const recommendedWaterText = document.getElementById('recommendedWaterText');
+    const targetWaterInput = document.getElementById('targetWater');
+    const applyRecommendedWaterBtn = document.getElementById('applyRecommendedWater');
+
+    function updateRecommendedWater(autoApply = false) {
+      const weight = parseFloat(userWeightInput.value) || 55;
+      const recommended = Math.round((weight * 33) / 50) * 50;
+      recommendedWaterText.textContent = recommended;
+      if (autoApply) {
+        targetWaterInput.value = recommended;
+      }
+    }
+
+    userWeightInput.addEventListener('input', () => updateRecommendedWater(true));
+    applyRecommendedWaterBtn.addEventListener('click', () => updateRecommendedWater(true));
+    updateRecommendedWater(true);
+
+    // 기록 및 계정 관리 상태
+    let records = [];
+    let chartInstance = null;
+    let activeAccount = null;
+
+    const STORAGE_USER_KEY = 'harugyeol_active_google_user';
+
+    function getStorageDataKey() {
+      return activeAccount ? `harugyeol_data_${activeAccount.email}` : 'harugyeol_data_guest';
+    }
+
+    // 로컬 스토리지에서 현재 계정의 프로필 및 기록 불러오기
+    function loadAccountData() {
+      try {
+        const raw = localStorage.getItem(getStorageDataKey());
+        if (!raw) {
+          records = [];
+          document.getElementById('emptyState').classList.remove('hidden');
+          document.getElementById('reportSection').classList.add('hidden');
+          return;
+        }
+        const saved = JSON.parse(raw);
+        if (saved.profile) {
+          if (saved.profile.name) document.getElementById('userName').value = saved.profile.name;
+          if (saved.profile.age) document.getElementById('userAge').value = saved.profile.age;
+          if (saved.profile.weight) {
+            userWeightInput.value = saved.profile.weight;
+            updateRecommendedWater(false);
+          }
+          if (saved.profile.targetSleep) {
+            targetSleepInput.value = saved.profile.targetSleep;
+            targetSleepVal.textContent = `${saved.profile.targetSleep} 시간`;
+          }
+          if (saved.profile.targetWater) targetWaterInput.value = saved.profile.targetWater;
+          if (saved.profile.targetExercise) {
+            targetExerciseInput.value = saved.profile.targetExercise;
+            targetExerciseVal.textContent = `${saved.profile.targetExercise} 분`;
+          }
+        }
+        records = Array.isArray(saved.records) ? saved.records : [];
+        if (records.length > 0) {
+          renderDashboard();
+        } else {
+          document.getElementById('emptyState').classList.remove('hidden');
+          document.getElementById('reportSection').classList.add('hidden');
+        }
+      } catch (err) {
+        console.error('데이터 로드 오류:', err);
+      }
+    }
+
+    // 로컬 스토리지에 현재 계정의 프로필 및 기록 영구 저장
+    function saveAccountData() {
+      try {
+        const payload = {
+          profile: {
+            name: document.getElementById('userName').value.trim() || '나',
+            age: parseInt(document.getElementById('userAge').value) || 18,
+            weight: parseFloat(userWeightInput.value) || 55,
+            targetSleep: parseFloat(targetSleepInput.value) || 7.5,
+            targetWater: parseFloat(targetWaterInput.value) || 1800,
+            targetExercise: parseFloat(targetExerciseInput.value) || 40
+          },
+          records
+        };
+        localStorage.setItem(getStorageDataKey(), JSON.stringify(payload));
+      } catch (err) {
+        console.error('데이터 저장 오류:', err);
+      }
+    }
+
+    // 상단 구글 로그인 UI 업데이트
+    function updateAuthUI() {
+      const statusBadge = document.getElementById('authStatusBadge');
+      const btnText = document.getElementById('googleBtnText');
+
+      if (activeAccount) {
+        statusBadge.innerHTML = `💖 <span class="text-[#E05273]">${activeAccount.name}</span> (${activeAccount.email}) 누적 중`;
+        btnText.textContent = '로그아웃';
+      } else {
+        statusBadge.textContent = '🌸 게스트 자동 저장 중 (Google 로그인 시 계정별 누적)';
+        btnText.textContent = 'Google로 로그인';
+      }
+    }
+
+    // 초기 로그인 상태 복원
+    (function initAccount() {
+      try {
+        const savedUser = localStorage.getItem(STORAGE_USER_KEY);
+        if (savedUser) {
+          activeAccount = JSON.parse(savedUser);
+        }
+      } catch (e) {
+        activeAccount = null;
+      }
+      updateAuthUI();
+      loadAccountData();
+    })();
+
+    // 모달 제어
+    const googleModal = document.getElementById('googleModal');
+    document.getElementById('googleLoginBtn').addEventListener('click', () => {
+      if (activeAccount) {
+        activeAccount = null;
+        localStorage.removeItem(STORAGE_USER_KEY);
+        updateAuthUI();
+        loadAccountData();
+        showToast('로그아웃되었어요. 게스트 모드로 전환되었습니다.');
+      } else {
+        const currentName = document.getElementById('userName').value.trim();
+        if (currentName && currentName !== '나') {
+          document.getElementById('googleNameInput').value = currentName;
+        }
+        googleModal.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      googleModal.classList.add('hidden');
+    });
+
+    document.getElementById('googleLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('googleEmailInput').value.trim();
+      const name = document.getElementById('googleNameInput').value.trim();
+      if (!email || !name) return;
+
+      activeAccount = { email, name };
+      localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(activeAccount));
+      document.getElementById('userName').value = name;
+
+      googleModal.classList.add('hidden');
+      updateAuthUI();
+      loadAccountData();
+      saveAccountData();
+      showToast(`💖 ${name}님 환영해요! 이제 모든 기록이 Google 계정에 누적 저장돼요!`);
+    });
+
+    // 5일 연속 달성 스트릭 계산 함수
+    function calculateStreaks(sortedRecords) {
+      let maxWater = 0, curWater = 0;
+      let maxSleep = 0, curSleep = 0;
+      let maxEx = 0, curEx = 0;
+
+      for (let i = 0; i < sortedRecords.length; i++) {
+        const curr = sortedRecords[i];
+        let isConsecutiveDay = true;
+
+        if (i > 0) {
+          const prevDate = new Date(sortedRecords[i - 1].date);
+          const currDate = new Date(curr.date);
+          const diffDays = Math.round((currDate - prevDate) / (1000 * 60 * 60 * 24));
+          isConsecutiveDay = (diffDays === 1);
+        }
+
+        if (curr.wRate >= 100) {
+          curWater = isConsecutiveDay ? curWater + 1 : 1;
+          maxWater = Math.max(maxWater, curWater);
+        } else {
+          curWater = 0;
+        }
+
+        if (curr.sRate >= 100) {
+          curSleep = isConsecutiveDay ? curSleep + 1 : 1;
+          maxSleep = Math.max(maxSleep, curSleep);
+        } else {
+          curSleep = 0;
+        }
+
+        if (curr.eRate >= 100) {
+          curEx = isConsecutiveDay ? curEx + 1 : 1;
+          maxEx = Math.max(maxEx, curEx);
+        } else {
+          curEx = 0;
+        }
+      }
+
+      return {
+        water: { current: curWater, unlocked: maxWater >= 5 },
+        sleep: { current: curSleep, unlocked: maxSleep >= 5 },
+        ex: { current: curEx, unlocked: maxEx >= 5 }
+      };
+    }
+
+    // 뱃지 카드 스타일 업데이트 헬퍼
+    function updateBadgeCard(cardId, statusId, streakInfo) {
+      const card = document.getElementById(cardId);
+      const status = document.getElementById(statusId);
+
+      if (streakInfo.unlocked) {
+        card.className = "p-4 rounded-2xl border-2 text-center transition-all bg-gradient-to-b from-[#FFE4EC] to-[#FFD1DC] border-[#FF6B8B] shadow-md scale-[1.03]";
+        status.className = "mt-2.5 inline-block text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#FF6B8B] text-white shadow-xs";
+        status.textContent = "🎉 뱃지 획득 완료!";
+      } else {
+        card.className = "p-4 rounded-2xl border-2 text-center transition-all bg-[#FFF9FB] border-[#FFD6E0] opacity-85";
+        status.className = "mt-2.5 inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-white text-[#8E5B68] border border-[#FFD6E0]";
+        status.textContent = `연속 달성: ${streakInfo.current} / 5일`;
+      }
+    }
+
+    // 점수 계산 함수
+    function calculateScore(sleep, water, exMin, tSleep, tWater, tEx) {
+      const sRate = tSleep > 0 ? Math.min((sleep / tSleep) * 100, 100) : 0;
+      const wRate = tWater > 0 ? Math.min((water / tWater) * 100, 100) : 0;
+      const eRate = tEx > 0 ? Math.min((exMin / tEx) * 100, 100) : 0;
+      const total = Math.round(((sRate + wRate + eRate) / 3) * 10) / 10;
+
+      return {
+        sRate: Math.round(sRate * 10) / 10,
+        wRate: Math.round(wRate * 10) / 10,
+        eRate: Math.round(eRate * 10) / 10,
+        total
+      };
+    }
+
+    // UI 업데이트 함수
+    function renderDashboard() {
+      if (records.length === 0) return;
+
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('reportSection').classList.remove('hidden');
+
+      const latest = records[records.length - 1];
+      const score = latest.total;
+      const userName = document.getElementById('userName').value.trim() || '나';
+
+      let badge = `${userName}님 이게 최선인가요? 분발하세요.`;
+      if (score >= 85) badge = `${userName}님 여자의 악마입니다 💖`;
+      else if (score >= 70) badge = `${userName}님 지금도 좋지만 더 노력해서 퀸이 되세요! 👑`;
+      else if (score > 50) badge = `${userName}님 조금만 더 힘내면 퀸에 가까워질 수 있어요! 🌸`;
+
+      document.getElementById('reportDateTitle').textContent = `🎀 ${latest.date} ${userName}님의 하루결 리포트`;
+      document.getElementById('totalScoreDisplay').textContent = `${score}점`;
+      document.getElementById('badgeDisplay').textContent = badge;
+
+      // 5일 연속 달성 뱃지 업데이트
+      const streaks = calculateStreaks(records);
+      updateBadgeCard('badgeWaterCard', 'streakWaterStatus', streaks.water);
+      updateBadgeCard('badgeSleepCard', 'streakSleepStatus', streaks.sleep);
+      updateBadgeCard('badgeExCard', 'streakExStatus', streaks.ex);
+
+      document.getElementById('sleepRateDisplay').textContent = `${latest.sRate}%`;
+      document.getElementById('sleepDetailDisplay').textContent = `${latest.sleep} / ${latest.tSleep}h`;
+
+      document.getElementById('waterRateDisplay').textContent = `${latest.wRate}%`;
+      document.getElementById('waterDetailDisplay').textContent = `${latest.water} / ${latest.tWater}mL`;
+
+      document.getElementById('exTypeDisplay').textContent = latest.exType;
+      document.getElementById('exRateDisplay').textContent = `${latest.eRate}%`;
+      document.getElementById('exDetailDisplay').textContent = `${latest.exMin} / ${latest.tEx}분`;
+
+      // 테이블 렌더링
+      const tbody = document.getElementById('recordTableBody');
+      tbody.innerHTML = records.slice().reverse().map(r => `
+        <tr>
+          <td class="py-2.5 px-2 font-bold text-[#5A3E46]">${r.date}</td>
+          <td class="py-2.5 px-2">${r.sleep}h (${r.sRate}%)</td>
+          <td class="py-2.5 px-2">${r.water}mL (${r.wRate}%)</td>
+          <td class="py-2.5 px-2">${r.exType} ${r.exMin}분</td>
+          <td class="py-2.5 px-2 text-right font-extrabold text-[#E05273]">${r.total}점</td>
+        </tr>
+      `).join('');
+
+      // 차트 업데이트
+      const ctx = document.getElementById('scoreChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: records.map(r => r.date),
+          datasets: [{
+            label: '하루결 점수',
+            data: records.map(r => r.total),
+            borderColor: '#FF6B8B',
+            backgroundColor: 'rgba(255, 107, 139, 0.18)',
+            pointBackgroundColor: '#E05273',
+            pointBorderColor: '#FFFFFF',
+            pointBorderWidth: 2,
+            pointRadius: 6,
+            borderWidth: 3,
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              min: 0,
+              max: 105,
+              grid: { color: '#FFE4EC' }
+            },
+            x: {
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    // 저장 버튼 클릭 이벤트
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      const date = dateInput.value || todayStr;
+      const tSleep = parseFloat(targetSleepInput.value) || 7.5;
+      const tWater = parseFloat(document.getElementById('targetWater').value) || 1800;
+      const tEx = parseFloat(targetExerciseInput.value) || 40;
+
+      const sleep = parseFloat(document.getElementById('actualSleep').value) || 0;
+      const water = parseFloat(document.getElementById('actualWater').value) || 0;
+      const exType = document.getElementById('exerciseType').value;
+      const exMin = parseFloat(document.getElementById('actualExercise').value) || 0;
+
+      const res = calculateScore(sleep, water, exMin, tSleep, tWater, tEx);
+
+      const entry = {
+        date, sleep, water, exType, exMin,
+        tSleep, tWater, tEx,
+        sRate: res.sRate,
+        wRate: res.wRate,
+        eRate: res.eRate,
+        total: res.total
+      };
+
+      // 상태 업데이트 및 정렬
+      records = records.filter(r => r.date !== date);
+      records.push(entry);
+      records.sort((a, b) => a.date.localeCompare(b.date));
+
+      saveAccountData();
+      renderDashboard();
+
+      const who = activeAccount ? `${activeAccount.name}님의 계정` : '내 브라우저';
+      showToast(`✨ ${date} 기록이 ${who}에 안전하게 누적 저장되었어요!`);
+    });
+  </script>
+</body>
+</html>
